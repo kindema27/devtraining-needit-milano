@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sereno — il tuo hub quotidiano</title>
+<meta name="description" content="Sereno: attività, focus, acqua, umore e note in un'unica dashboard quotidiana bellissima e veloce." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌤️</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="bg-blobs" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<div id="toast-region" class="toast-region" aria-live="polite"></div>
+
+<header class="app-header">
+  <div class="header-left">
+    <p class="eyebrow" id="greeting">Ciao</p>
+    <h1 class="app-title">Sereno</h1>
+    <p class="header-date" id="header-date">—</p>
+  </div>
+
+  <div class="header-right">
+    <div class="weather-widget" id="weather-widget" hidden>
+      <span class="weather-icon" id="weather-icon">🌤️</span>
+      <div class="weather-text">
+        <span class="weather-temp" id="weather-temp">--°</span>
+        <span class="weather-desc" id="weather-desc">Meteo</span>
+      </div>
+    </div>
+    <button class="weather-permission" id="weather-permission" type="button">
+      📍 Attiva meteo
+    </button>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambia tema chiaro/scuro">
+      <span id="theme-icon">🌙</span>
+    </button>
+  </div>
+</header>
+
+<p class="daily-quote" id="daily-quote">Caricamento del pensiero del giorno…</p>
+
+<main class="dashboard">
+
+  <!-- TASKS -->
+  <section class="card card-tasks" aria-labelledby="tasks-title">
+    <div class="card-head">
+      <h2 id="tasks-title"><span class="card-icon">✅</span> Attività di oggi</h2>
+      <span class="badge" id="tasks-progress-badge">0/0</span>
+    </div>
+
+    <div class="progress-track" role="progressbar" aria-labelledby="tasks-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="tasks-progressbar">
+      <div class="progress-fill" id="tasks-progress-fill"></div>
+    </div>
+
+    <form class="task-form" id="task-form" autocomplete="off">
+      <input type="text" id="task-input" placeholder="Aggiungi un'attività…" maxlength="120" aria-label="Nuova attività" required />
+      <select id="task-priority" aria-label="Priorità">
+        <option value="bassa">Bassa</option>
+        <option value="media" selected>Media</option>
+        <option value="alta">Alta</option>
+      </select>
+      <button type="submit" class="btn btn-primary" aria-label="Aggiungi attività">+</button>
+    </form>
+
+    <ul class="task-list" id="task-list"></ul>
+    <p class="empty-state" id="task-empty">Nessuna attività ancora. Aggiungine una per iniziare la giornata con slancio ✨</p>
+  </section>
+
+  <!-- POMODORO -->
+  <section class="card card-pomodoro" aria-labelledby="pomodoro-title">
+    <div class="card-head">
+      <h2 id="pomodoro-title"><span class="card-icon">⏱️</span> Focus</h2>
+      <span class="badge" id="pomodoro-sessions-badge">0 sessioni oggi</span>
+    </div>
+
+    <div class="pomodoro-body">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 160 160" aria-hidden="true">
+          <circle class="ring-track" cx="80" cy="80" r="70"></circle>
+          <circle class="ring-progress" id="pomodoro-ring" cx="80" cy="80" r="70"></circle>
+        </svg>
+        <div class="ring-center">
+          <span class="ring-time" id="pomodoro-time">25:00</span>
+          <span class="ring-mode" id="pomodoro-mode">Concentrazione</span>
+        </div>
+      </div>
+
+      <div class="pomodoro-controls">
+        <button class="btn btn-ghost" id="pomodoro-reset" type="button" aria-label="Reimposta">↺</button>
+        <button class="btn btn-primary btn-lg" id="pomodoro-toggle" type="button">Avvia</button>
+        <button class="btn btn-ghost" id="pomodoro-skip" type="button" aria-label="Salta fase">⏭</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WATER -->
+  <section class="card card-water" aria-labelledby="water-title">
+    <div class="card-head">
+      <h2 id="water-title"><span class="card-icon">💧</span> Acqua</h2>
+      <span class="badge" id="water-badge">0 / 8</span>
+    </div>
+
+    <div class="water-cups" id="water-cups" role="group" aria-label="Bicchieri d'acqua bevuti oggi"></div>
+
+    <div class="progress-track water-track">
+      <div class="progress-fill water-fill" id="water-progress-fill"></div>
+    </div>
+    <p class="water-caption" id="water-caption">0 ml di 2000 ml</p>
+  </section>
+
+  <!-- MOOD -->
+  <section class="card card-mood" aria-labelledby="mood-title">
+    <div class="card-head">
+      <h2 id="mood-title"><span class="card-icon">🌈</span> Come ti senti?</h2>
+    </div>
+    <div class="mood-picker" id="mood-picker" role="group" aria-label="Seleziona il tuo umore di oggi">
+      <button class="mood-btn" data-mood="1" type="button" aria-label="Molto giù">😔</button>
+      <button class="mood-btn" data-mood="2" type="button" aria-label="Così così">😕</button>
+      <button class="mood-btn" data-mood="3" type="button" aria-label="Neutro">😐</button>
+      <button class="mood-btn" data-mood="4" type="button" aria-label="Bene">🙂</button>
+      <button class="mood-btn" data-mood="5" type="button" aria-label="Fantastico">🤩</button>
+    </div>
+    <p class="mood-caption" id="mood-caption">Non hai ancora registrato l'umore di oggi.</p>
+  </section>
+
+  <!-- NOTES -->
+  <section class="card card-notes" aria-labelledby="notes-title">
+    <div class="card-head">
+      <h2 id="notes-title"><span class="card-icon">📝</span> Note rapide</h2>
+      <span class="badge badge-muted" id="notes-status">Salvato</span>
+    </div>
+    <textarea id="notes-textarea" placeholder="Scrivi qui pensieri, promemoria, idee…" maxlength="4000"></textarea>
+  </section>
+
+  <!-- WEEKLY STATS -->
+  <section class="card card-stats card-wide" aria-labelledby="stats-title">
+    <div class="card-head">
+      <h2 id="stats-title"><span class="card-icon">📊</span> Attività completate — ultimi 7 giorni</h2>
+    </div>
+    <div class="viz-root" id="chart-root">
+      <div class="chart-wrap" id="weekly-chart"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>Sereno funziona interamente nel tuo browser: nessun account, nessun server. I tuoi dati restano sul tuo dispositivo.</p>
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>
